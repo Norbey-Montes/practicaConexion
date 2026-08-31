@@ -1,43 +1,24 @@
 <?php
-class Database
-{
+
+class database {
     private $host;
+    private $port;
     private $dbname;
-    private $username;
-    private $password;
-    private $conexion;
+    private $user;
+    private$password;
 
     public function __construct()
     {
-        $envFile = __DIR__ . '/../.env';
-        if (file_exists($envFile)) {
-            $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-            foreach ($lines as $line) {
-                if (strpos(trim($line), '#') === 0) continue;
-                list($key, $value) = explode('=', $line, 2);
-                $_ENV[trim($key)] = trim($value);
-            }
-        }
-
-        $this->host = $_ENV['DB_HOST'] ?? 'localhost';
-        $this->dbname = $_ENV['DB_NAME'] ?? 'persona_mariana_martinez';
-        $this->username = $_ENV['DB_USER'] ?? 'root';
-        $this->password = $_ENV['DB_PASS'] ?? '';
-
-        try {
-            $this->conexion = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->dbname,
-                $this->username,
-                $this->password
-            );
-            $this->conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        } catch (PDOException $e) {
-            echo "Error de conexión: " . $e->getMessage();
-        }
+        $env = parse_ini_file(__DIR__ . "/../.env");
+        $this->host = $env["DB_HOST"];
+        $this->port = $env["DB_PORT"];
+        $this->dbname = $env["DB_NAME"];
+        $this->user = $env["DB_USER"];
+        $this->password = $env["DB_PASS"];
     }
 
-    public function conectar()
+   public function conectar()
     {
-        return $this->conexion;
+        return new PDO("mysql:host=localhost;dbname=persona_norbey_montes", "root", "");
     }
 }
